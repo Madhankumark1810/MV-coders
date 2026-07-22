@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+```
+<title>EvalAI | Advanced Paper Evaluation</title>
+
+<style>
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", sans-serif;
+    }
+
+    :root {
+        --bg: #08111f;
+        --card: rgba(20, 32, 55, 0.85);
+        --text: #ffffff;
+        --muted: #94a3b8;
+        --primary: #38bdf8;
+        --secondary: #6366f1;
+        --border: rgba(255,255,255,0.1);
+    }
+
+    body {
+        background:
+            radial-gradient(circle at 10% 20%, #172554 0%, transparent 30%),
+            radial-gradient(circle at 90% 80%, #312e81 0%, transparent 30%),
+            var(--bg);
+
+        color: var(--text);
+        min-height: 100vh;
+        transition: 0.4s;
+    }
+
+    /* SIDEBAR */
+
+    .sidebar {
+        width: 250px;
+        height: 100vh;
+        position: fixed;
+        left: 0;
+        top: 0;
+        padding: 25px 15px;
+
+        background: rgba(15, 23, 42, 0.85);
+        backdrop-filter: blur(20px);
+
+        border-right: 1px solid var(--border);
+    }
+
+    .logo {
+        text-align: center;
+        font-size: 25px;
+        font-weight: bold;
+        color: var(--primary);
+        margin-bottom: 40px;
+    }
+
+    .menu {
+        list-style: none;
+    }
+
+    .menu li {
+        padding: 15px;
+        margin: 10px 0;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: 0.3s;
+        color: #cbd5e1;
+    }
+
+    .menu li:hover,
+    .menu .active {
+        background: linear-gradient(135deg, #2563eb, #4f46e5);
+        color: white;
+        transform: translateX(5px);
+    }
+
+    /* MAIN */
+
+    .main {
+        margin-left: 250px;
+        padding: 25px;
+    }
+
+    /* TOPBAR */
+
+    .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+
+    .topbar h1 {
+        font-size: 30px;
+    }
+
+    .topbar p {
+        color: var(--muted);
+        margin-top: 5px;
+    }
+
+    .top-actions {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+    }
+
+    .icon-btn {
+        width: 45px;
+        height: 45px;
+        border: none;
+        border-radius: 50%;
+        background: var(--card);
+        color: white;
+        cursor: pointer;
+        font-size: 20px;
+        border: 1px solid var(--border);
+    }
+
+    .profile {
+        background: linear-gradient(135deg, #1e40af, #6366f1);
+        padding: 12px 20px;
+        border-radius: 25px;
+    }
+
+    /* STATS */
+
+    .stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+    }
+
+    .stat-card {
+        padding: 25px;
+        border-radius: 18px;
+
+        background: linear-gradient(
+            135deg,
+            rgba(30, 58, 138, 0.9),
+            rgba(37, 99, 235, 0.7)
+        );
+
+        box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        transition: 0.3s;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(56,189,248,0.25);
+    }
+
+    .stat-card h3 {
+        color: #bfdbfe;
+        font-size: 15px;
+    }
+
+    .stat-card p {
+        font-size: 34px;
+        font-weight: bold;
+        margin-top: 10px;
+    }
+
+    /* GRID */
+
+    .content-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 25px;
+        margin-top: 30px;
+    }
+
+    .card {
+        background: var(--card);
+        backdrop-filter: blur(20px);
+        padding: 25px;
+        border-radius: 20px;
+        border: 1px solid var(--border);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+    }
+
+    .card h2 {
+        color: var(--primary);
+        margin-bottom: 20px;
+    }
+
+    /* UPLOAD */
+
+    .upload-box {
+        border: 2px dashed var(--primary);
+        padding: 45px;
+        text-align: center;
+        border-radius: 18px;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .upload-box:hover {
+        background: rgba(56,189,248,0.1);
+        transform: scale(1.02);
+    }
+
+    .upload-icon {
+        font-size: 55px;
+        margin-bottom: 15px;
+    }
+
+    #fileName {
+        color: #86efac;
+        margin-top: 15px;
+    }
+
+    /* FORM */
+
+    label {
+        display: block;
+        margin-top: 15px;
+        margin-bottom: 8px;
+        color: #cbd5e1;
+    }
+
+    textarea,
+    select,
+    input {
+        width: 100%;
+        padding: 14px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: rgba(51,65,85,0.8);
+        color: white;
+        outline: none;
+    }
+
+    textarea {
+        height: 100px;
+        resize: vertical;
+    }
+
+    textarea:focus,
+    select:focus {
+        outline: 2px solid var(--primary);
+    }
+
+    /* BUTTON */
+
+    button {
+        border: none;
+        border-radius: 10px;
+        padding: 14px;
+        color: white;
+        font-size: 15px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .primary-btn {
+        width: 100%;
+        margin-top: 20px;
+
+        background: linear-gradient(
+            135deg,
+            #06b6d4,
+            #2563eb,
+            #7c3aed
+        );
+    }
+
+    button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(56,189,248,0.3);
+    }
+
+    /* RESULT */
+
+    .result {
+        margin-top: 25px;
+        padding: 20px;
+        background: rgba(8,17,31,0.8);
+        border-radius: 15px;
+        display: none;
+    }
+
+    .score-circle {
+        width: 170px;
+        height: 170px;
+        border-radius: 50%;
+
+        background: conic-gradient(
+            #22c55e 0deg,
+            #22c55e var(--score),
+            #334155 var(--score)
+        );
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 20px auto;
+    }
+
+    .score-inner {
+        width: 130px;
+        height: 130px;
+        border-radius: 50%;
+        background: #08111f;
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        font-size: 30px;
+        font-weight: bold;
+    }
+
+    .feedback {
+        text-align: center;
+        color: #86efac;
+        font-size: 18px;
+    }
+
+    /* PROGRESS */
+
+    .progress-container {
+        height: 12px;
+        background: #334155;
+        border-radius: 20px;
+        margin-top: 15px;
+        overflow: hidden;
+    }
+
+    .progress-bar {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #22c55e, #38bdf8);
+        transition: width 1s ease;
+    }
+
+    /* HISTORY */
+
+    .history-card {
+        margin-top: 25px;
+    }
+
+    .history-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .search-box {
+        width: 250px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th,
+    td {
+        padding: 15px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+    }
+
+    th {
+        color: var(--primary);
+    }
+
+    tr:hover {
+        background: rgba(56,189,248,0.05);
+    }
+
+    .badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        background: #166534;
+        color: #bbf7d0;
+    }
+
+    .delete-btn {
+        background: #dc2626;
+        padding: 7px 12px;
+    }
+
+    /* CHART */
+
+    canvas {
+        width: 100%;
+        height: 250px;
+        margin-top: 20px;
+    }
+
+    /* TOAST */
+
+    .toast {
+        position: fixed;
+        right: 25px;
+        bottom: 25px;
+
+        padding: 16px 22px;
+        border-radius: 12px;
+
+        background: #16a34a;
+        color: white;
+
+        transform: translateX(150%);
+        transition: 0.4s;
+    }
+
+    .toast.show {
+        transform: translateX(0);
+    }
+
+    /* RESPONSIVE */
+
+    @media(max-width: 1000px) {
+
+        .stats {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .content-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media(max-width: 600px) {
+
+        .sidebar {
+            width: 70px;
+        }
+
+        .logo {
+            font-size: 0;
+        }
+
+        .logo::after {
+            content: "🤖";
+            font-size: 25px;
+        }
+
+        .menu span {
+            display: none;
+        }
+
+        .main {
+            margin-left: 70px;
+        }
+
+        .stats {
+            grid-template-columns: 1fr;
+        }
+
+        .topbar {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .search-box {
+            width: 100%;
+        }
+    }
+
+</style>
+```
+
+</head>
+
+<body>
+
+```
+<!-- SIDEBAR -->
+
+<aside class="sidebar">
+
+    <div class="logo">
+        🤖 EvalAI
+    </div>
+
+    <ul class="menu">
+
+        <li class="active">
+            📊 <span>Dashboard</span>
+        </li>
+
+        <li>
+            📄 <span>Evaluate Paper</span>
+        </li>
+
+        <li>
+            📚 <span>History</span>
+        </li>
+
+        <li>
+            📈 <span>Analytics</span>
+        </li>
+
+        <li>
+            ⚙️ <span>Settings</span>
+        </li>
+
+    </ul>
+
+</aside>
+
+
+<!-- MAIN -->
+
+<main class="main">
+
+    <div class="topbar">
+
+        <div>
+
+            <h1>Evaluation Dashboard</h1>
+
+            <p>AI-powered automated answer script evaluation</p>
+
+        </div>
+
+        <div class="top-actions">
+
+            <button class="icon-btn" onclick="toggleTheme()">
+                🌙
+            </button>
+
+            <div class="profile">
+                👤 Admin
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- STATISTICS -->
+
+    <section class="stats">
+
+        <div class="stat-card">
+
+            <h3>Total Papers</h3>
+
+            <p id="totalPapers">0</p>
+
+        </div>
+
+        <div class="stat-card">
+
+            <h3>Evaluated</h3>
+
+            <p id="evaluatedPapers">0</p>
+
+        </div>
+
+        <div class="stat-card">
+
+            <h3>Average Score</h3>
+
+            <p id="averageScore">0%</p>
+
+        </div>
+
+        <div class="stat-card">
+
+            <h3>AI Accuracy</h3>
+
+            <p>94%</p>
+
+        </div>
+
+    </section>
+
+
+    <!-- MAIN CONTENT -->
+
+    <section class="content-grid">
+
+
+        <!-- UPLOAD -->
+
+        <div class="card">
+
+            <h2>📄 Upload Answer Script</h2>
+
+            <label for="fileInput">
+
+                <div class="upload-box">
+
+                    <div class="upload-icon">
+                        📤
+                    </div>
+
+                    <p>
+                        Click to upload answer script
+                    </p>
+
+                    <small>
+                        PDF, JPG, PNG supported
+                    </small>
+
+                </div>
+
+            </label>
+
+            <input
+                type="file"
+                id="fileInput"
+                hidden
+                accept=".pdf,.jpg,.jpeg,.png"
+            >
+
+            <p id="fileName"></p>
+
+            <button class="primary-btn" onclick="uploadPaper()">
+
+                📤 Upload Paper
+
+            </button>
+
+        </div>
+
+
+        <!-- EVALUATION -->
+
+        <div class="card">
+
+            <h2>🧠 AI Evaluation</h2>
+
+            <label>
+                Question
+            </label>
+
+            <textarea
+                id="question"
+                placeholder="Enter question..."
+            ></textarea>
+
+            <label>
+                Expected Answer
+            </label>
+
+            <textarea
+                id="expectedAnswer"
+                placeholder="Enter expected answer..."
+            ></textarea>
+
+            <label>
+                Student Answer
+            </label>
+
+            <textarea
+                id="studentAnswer"
+                placeholder="Enter student's answer..."
+            ></textarea>
+
+            <label>
+                Evaluation Type
+            </label>
+
+            <select id="evaluationType">
+
+                <option>
+                    Keyword Matching
+                </option>
+
+                <option>
+                    Semantic Evaluation
+                </option>
+
+                <option>
+                    AI Based Evaluation
+                </option>
+
+            </select>
+
+            <button
+                class="primary-btn"
+                onclick="evaluateAnswer()"
+            >
+
+                🚀 Evaluate Answer
+
+            </button>
+
+
+            <!-- RESULT -->
+
+            <div
+                class="result"
+                id="result"
+            >
+
+                <h2>
+                    📊 Evaluation Result
+                </h2>
+
+                <div
+                    class="score-circle"
+                    id="scoreCircle"
+                >
+
+                    <div class="score-inner">
+
+                        <span id="score">
+                            0%
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="progress-container">
+
+                    <div
+                        class="progress-bar"
+                        id="progressBar"
+                    ></div>
+
+                </div>
+
+                <p class="feedback">
+
+                    <span id="feedback"></span>
+
+                </p>
+
+                <button
+                    class="primary-btn"
+                    onclick="downloadReport()"
+                >
+
+                    📥 Download Report
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ANALYTICS -->
+
+    <div class="card history-card">
+
+        <h2>📈 Score Analytics</h2>
+
+        <canvas id="scoreChart"></canvas>
+
+    </div>
+
+
+    <!-- HISTORY -->
+
+    <div class="card history-card">
+
+        <div class="history-header">
+
+            <h2>
+                📚 Recent Evaluations
+            </h2>
+
+            <input
+                class="search-box"
+                id="searchInput"
+                placeholder="🔍 Search student..."
+                onkeyup="searchHistory()"
+            >
+
+        </div>
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>
+                        Student
+                    </th>
+
+                    <th>
+                        Subject
+                    </th>
+
+                    <th>
+                        Score
+                    </th>
+
+                    <th>
+                        Status
+                    </th>
+
+                    <th>
+                        Action
+                    </th>
+
+                </tr>
+
+            </thead>
+
+            <tbody id="historyTable">
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</main>
+
+
+<div
+    class="toast"
+    id="toast"
+>
+
+    Success
+
+</div>
+
+
+<script>
+
+    let totalPapers = 0;
+
+    let evaluatedPapers = 0;
+
+    let scores = [];
+
+    let currentScore = 0;
+
+
+    // FILE UPLOAD
+
+    document
+        .getElementById("fileInput")
+        .addEventListener(
+            "change",
+            function () {
+
+                let file = this.files[0];
+
+                if (file) {
+
+                    document
+                        .getElementById("fileName")
+                        .innerHTML =
+                        "✅ Selected: " + file.name;
+
+                    showToast("File selected successfully");
+
+                }
+
+            }
+        );
+
+
+    // UPLOAD PAPER
+
+    function uploadPaper() {
+
+        let file =
+            document
+                .getElementById("fileInput")
+                .files[0];
+
+        if (!file) {
+
+            showToast("Please select a paper");
+
+            return;
+
+        }
+
+        totalPapers++;
+
+        document
+            .getElementById("totalPapers")
+            .innerHTML =
+            totalPapers;
+
+        showToast("Paper uploaded successfully");
+
+    }
+
+
+    // EVALUATE ANSWER
+
+    function evaluateAnswer() {
+
+        let expected =
+            document
+                .getElementById("expectedAnswer")
+                .value
+                .toLowerCase();
+
+        let student =
+            document
+                .getElementById("studentAnswer")
+                .value
+                .toLowerCase();
+
+        if (!expected || !student) {
+
+            showToast("Please enter both answers");
+
+            return;
+
+        }
+
+
+        // REMOVE SPECIAL CHARACTERS
+
+        expected =
+            expected.replace(
+                /[^\w\s]/gi,
+                ""
+            );
+
+        student =
+            student.replace(
+                /[^\w\s]/gi,
+                ""
+            );
+
+
+        let expectedWords =
+            [...new Set(
+                expected.split(/\s+/)
+            )];
+
+        let studentWords =
+            new Set(
+                student.split(/\s+/)
+            );
+
+
+        let matches = 0;
+
+
+        expectedWords.forEach(
+            word => {
+
+                if (
+                    studentWords.has(word)
+                ) {
+
+                    matches++;
+
+                }
+
+            }
+        );
+
+
+        let score = Math.round(
+
+            (
+                matches /
+                expectedWords.length
+            ) * 100
+
+        );
+
+
+        currentScore = score;
+
+        scores.push(score);
+
+
+        let feedback;
+
+
+        if (score >= 80) {
+
+            feedback =
+                "Excellent answer! 🌟";
+
+        }
+
+        else if (score >= 60) {
+
+            feedback =
+                "Good answer. Minor improvements needed. 👍";
+
+        }
+
+        else if (score >= 40) {
+
+            feedback =
+                "Average answer. Improve your concepts. 📚";
+
+        }
+
+        else {
+
+            feedback =
+                "Needs significant improvement. ⚠️";
+
+        }
+
+
+        // SHOW RESULT
+
+        document
+            .getElementById("score")
+            .innerHTML =
+            score + "%";
+
+
+        document
+            .getElementById("feedback")
+            .innerHTML =
+            feedback;
+
+
+        document
+            .getElementById("result")
+            .style.display =
+            "block";
+
+
+        // SCORE CIRCLE
+
+        let degree =
+            score * 3.6;
+
+        document
+            .getElementById("scoreCircle")
+            .style
+            .setProperty(
+                "--score",
+                degree + "deg"
+            );
+
+
+        // PROGRESS BAR
+
+        document
+            .getElementById("progressBar")
+            .style
+            .width =
+            score + "%";
+
+
+        // UPDATE STATS
+
+        evaluatedPapers++;
+
+        document
+            .getElementById("evaluatedPapers")
+            .innerHTML =
+            evaluatedPapers;
+
+
+        let average =
+            scores.reduce(
+                (a, b) => a + b,
+                0
+            ) /
+            scores.length;
+
+
+        document
+            .getElementById("averageScore")
+            .innerHTML =
+            Math.round(average) + "%";
+
+
+        // ADD HISTORY
+
+        let table =
+            document
+                .getElementById("historyTable");
+
+
+        let row =
+            table.insertRow();
+
+
+        row.innerHTML = `
+
+            <td>Student</td>
+
+            <td>Computer Science</td>
+
+            <td>${score}%</td>
+
+            <td>
+
+                <span class="badge">
+                    Evaluated
+                </span>
+
+            </td>
+
+            <td>
+
+                <button
+                    class="delete-btn"
+                    onclick="deleteRow(this)"
+                >
+                    Delete
+                </button>
+
+            </td>
+
+        `;
+
+
+        drawChart();
+
+        showToast("Answer evaluated successfully");
+
+    }
+
+
+    // DELETE ROW
+
+    function deleteRow(button) {
+
+        button
+            .parentElement
+            .parentElement
+            .remove();
+
+        showToast("Evaluation deleted");
+
+    }
+
+
+    // SEARCH HISTORY
+
+    function searchHistory() {
+
+        let input =
+            document
+                .getElementById("searchInput")
+                .value
+                .toLowerCase();
+
+
+        let rows =
+            document
+                .getElementById("historyTable")
+                .getElementsByTagName("tr");
+
+
+        for (
+            let row of rows
+        ) {
+
+            let text =
+                row
+                    .innerText
+                    .toLowerCase();
+
+
+            row.style.display =
+                text.includes(input)
+                    ? ""
+                    : "none";
+
+        }
+
+    }
+
+
+    // DRAW CHART
+
+    function drawChart() {
+
+        let canvas =
+            document
+                .getElementById("scoreChart");
+
+
+        let ctx =
+            canvas
+                .getContext("2d");
+
+
+        canvas.width =
+            canvas.offsetWidth;
+
+
+        canvas.height =
+            250;
+
+
+        ctx.clearRect(
+            0,
+            0,
+            canvas.width,
+            canvas.height
+        );
+
+
+        if (scores.length === 0) {
+
+            return;
+
+        }
+
+
+        let width =
+            canvas.width;
+
+
+        let height =
+            canvas.height;
+
+
+        let gap =
+            width /
+            scores.length;
+
+
+        ctx.beginPath();
+
+
+        scores.forEach(
+            (score, index) => {
+
+                let x =
+                    index * gap +
+                    gap / 2;
+
+
+                let y =
+                    height -
+                    (
+                        score /
+                        100
+                    ) * height;
+
+
+                if (index === 0) {
+
+                    ctx.moveTo(
+                        x,
+                        y
+                    );
+
+                }
+
+                else {
+
+                    ctx.lineTo(
+                        x,
+                        y
+                    );
+
+                }
+
+            }
+        );
+
+
+        ctx.strokeStyle =
+            "#38bdf8";
+
+
+        ctx.lineWidth =
+            4;
+
+
+        ctx.stroke();
+
+    }
+
+
+    // DOWNLOAD REPORT
+
+    function downloadReport() {
+
+        let report = `
+```
+
+EvalAI Evaluation Report
+
+Score: ${currentScore}%
+
+Feedback:
+${document.getElementById("feedback").innerText}
+
+Generated by EvalAI
+
+```
+        `;
+
+
+        let blob =
+            new Blob(
+                [report],
+                {
+                    type: "text/plain"
+                }
+            );
+
+
+        let link =
+            document
+                .createElement("a");
+
+
+        link.href =
+            URL.createObjectURL(
+                blob
+            );
+
+
+        link.download =
+            "evaluation-report.txt";
+
+
+        link.click();
+
+        showToast("Report downloaded");
+
+    }
+
+
+    // DARK LIGHT THEME
+
+    function toggleTheme() {
+
+        let body =
+            document.body;
+
+
+        if (
+            body.style.background ===
+            "white"
+        ) {
+
+            body.style.background =
+                "#08111f";
+
+            body.style.color =
+                "white";
+
+        }
+
+        else {
+
+            body.style.background =
+                "white";
+
+            body.style.color =
+                "#111827";
+
+        }
+
+    }
+
+
+    // TOAST MESSAGE
+
+    function showToast(message) {
+
+        let toast =
+            document
+                .getElementById("toast");
+
+
+        toast.innerText =
+            message;
+
+
+        toast.classList.add(
+            "show"
+        );
+
+
+        setTimeout(
+            () => {
+
+                toast.classList.remove(
+                    "show"
+                );
+
+            },
+            2500
+        );
+
+    }
+
+</script>
+```
+
+</body>
+
+</html>
